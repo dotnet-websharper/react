@@ -298,7 +298,7 @@ module Definition =
                     * (t ^-> React.Element)
                     ^-> React.Element |> Res.ImportReact
             "version" =? T<string> |> Res.ImportReact
-            Generic - fun t -> "createRef" => t ^-> React.Ref.[t] |> Res.ImportReact
+            Generic - fun t -> "createRef" => t?initialValue ^-> React.Ref.[t] |> WithInline "{current:$initialValue}"
 
             Generic - fun t -> "createContext" => t ^-> React.Context.[t] |> Res.ImportReact
             Generic -- fun props t -> "forwardRef" => (props * !?React.Ref.[t] ^-> React.Element)?render ^-> React.ElementTypeGen.[props] |> Res.ImportReact
@@ -396,6 +396,7 @@ module Definition =
 
     let ClipboardEvent =
         Class "ClipboardEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "clipboardData" =? T<obj> //DOMDataTransfer
@@ -403,6 +404,7 @@ module Definition =
 
     let CompositionEvent =
         Class "CompositionEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "data" =? T<string>
@@ -410,6 +412,7 @@ module Definition =
 
     let KeyboardEvent =
         Class "KeyboardEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "altKey" =? T<bool>
@@ -428,6 +431,7 @@ module Definition =
 
     let FocusEvent =
         Class "FocusEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "relatedTarget" =? T<Dom.EventTarget>
@@ -445,6 +449,7 @@ module Definition =
 
     let MouseEvent =
         Class "MouseEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "altKey" =? T<bool>
@@ -465,6 +470,7 @@ module Definition =
 
     let PointerEvent =
         Class "PointerEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "pointerId" =? T<int>
@@ -500,6 +506,7 @@ module Definition =
 
     let UIEvent =
         Class "UIEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "detail" =? T<int>
@@ -508,6 +515,7 @@ module Definition =
 
     let WheelEvent =
         Class "WheelEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "deltaMode" =? T<int>
@@ -528,6 +536,7 @@ module Definition =
 
     let AnimationEvent =
         Class "AnimationEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "animationName" =? T<string>
@@ -537,6 +546,7 @@ module Definition =
 
     let TransitionEvent =
         Class "TransitionEvent"
+        |> WithTSType "any" // not the DOM type
         |=> Inherits SyntheticEvent
         |+> Instance [
             "propertyName" =? T<string>

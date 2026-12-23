@@ -86,7 +86,7 @@ module Macros =
         Method { MethodName = "elt"
                  Generics = 0
                  Parameters = [
-                        NonGenericType Definitions.String
+                        NonGenericType Definitions.Object
                         NonGenericType Definitions.Object
                         GenericType tSeq [NonGenericType tElement]
                     ]
@@ -107,7 +107,7 @@ module Macros =
             Call(None, NonGeneric tReact, NonGeneric mCreateElement, [elt; props; children])
         | _ ->
             Call(None, NonGeneric tReactModule, NonGeneric mElt, [elt; props; children])
-    let callNew arg = Call(None, NonGeneric tPervasives, NonGeneric mNew, [arg])
+    let callNew arg = Call(None, NonGeneric tPervasives, Generic mNew [NonGenericType Definitions.Object], [arg])
     let callNewOrNull = function
         | I.NewTuple ([], _) -> !~Null
         | arg -> callNew arg
@@ -186,12 +186,13 @@ module ReactHelpers =
         | :? System.Array -> As s
         | s -> Array.ofSeq s
 
-    let private elt (name: string) (props: obj) (children: seq<R.Element>) =
+    // the element type is a tag name or an imported component
+    let private elt (name: obj) (props: obj) (children: seq<R.Element>) =
         R.CreateElement(name, props, inlineArrayOfSeq children)
 
     [<Macro(typeof<Macros.Element>); Inline>]
     let Elt name props children =
-        elt name (New props) children
+        elt (box name) (New props) children
 
     [<Inline>]
     let Text (s: string) =
@@ -289,5 +290,7 @@ module Extensions =
             R.CreateElement(this.Provider, New ["value" => value], ReactHelpers.inlineArrayOfSeq comp)
 
         member this.Consume (f: 'T -> #seq<R.Element>) =
-            R.CreateElement(this.Consumer, null, fun v ->
-                R.CreateElement(R.Fragment, null, ReactHelpers.inlineArrayOfSeq(f v)))
+            let render = fun (v: 'T) ->
+                R.CreateElement(R.Fragment, null, ReactHelpers.inlineArrayOfSeq(f v))
+            // the typings of React only allow a function as a child in the props
+            R.CreateElement(box this.Consumer, null, As<R.Element> render)
